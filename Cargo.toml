@@ -14,3 +14,7 @@ rsspec = "0.7.1"
 [[test]]
 name = "distance_in_time"
 harness = false
+
+[[test]]
+name = "human_size"
+harness = false
