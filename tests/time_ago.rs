@@ -2,6 +2,9 @@ use std::time::{Duration, SystemTime};
 
 use humane_rust::{TimeOptions, time_ago};
 use rsspec::*;
+use support::*;
+
+mod support;
 
 fn main() {
     rsspec::run(|_| {
@@ -10,7 +13,7 @@ fn main() {
                 before_each!(result: String = time_ago(SystemTime::now(), &TimeOptions::default()));
 
                 it!("displays less than a minute ago", {
-                    assert_eq!(*result, "less than a minute ago");
+                    expect(result).to(equal("less than a minute ago"));
                 });
             });
 
@@ -20,7 +23,7 @@ fn main() {
                 it!(
                     "forwards to distance_in_time with SystemTime::now() as relative_to",
                     {
-                        assert_eq!(*result, "3 minutes ago");
+                        expect(result).to(equal("3 minutes ago"));
                     }
                 );
             });

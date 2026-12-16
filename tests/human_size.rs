@@ -1,5 +1,8 @@
 use humane_rust::human_size;
 use rsspec::*;
+use support::*;
+
+mod support;
 
 fn main() {
     rsspec::run(|_| {
@@ -8,7 +11,7 @@ fn main() {
                 before_each!(result: String = human_size(0));
 
                 it!("formats as Zero KB", {
-                    assert_eq!(*result, "Zero KB");
+                    expect(result).to(equal("Zero KB"));
                 });
             });
 
@@ -16,7 +19,7 @@ fn main() {
                 before_each!(result: String = human_size(1));
 
                 it!("spells out the singular unit", {
-                    assert_eq!(*result, "1 byte");
+                    expect(result).to(equal("1 byte"));
                 });
             });
 
@@ -24,7 +27,7 @@ fn main() {
                 before_each!(result: String = human_size(7));
 
                 it!("spells out bytes", {
-                    assert_eq!(*result, "7 bytes");
+                    expect(result).to(equal("7 bytes"));
                 });
             });
 
@@ -32,7 +35,7 @@ fn main() {
                 before_each!(result: String = human_size(999));
 
                 it!("stays in bytes", {
-                    assert_eq!(*result, "999 bytes");
+                    expect(result).to(equal("999 bytes"));
                 });
             });
 
@@ -40,7 +43,7 @@ fn main() {
                 before_each!(result: String = human_size(79_992));
 
                 it!("formats as 80 KB", {
-                    assert_eq!(*result, "80 KB");
+                    expect(result).to(equal("80 KB"));
                 });
             });
 
@@ -48,7 +51,7 @@ fn main() {
                 before_each!(result: String = human_size(225_935));
 
                 it!("formats as 226 KB", {
-                    assert_eq!(*result, "226 KB");
+                    expect(result).to(equal("226 KB"));
                 });
             });
 
@@ -56,7 +59,7 @@ fn main() {
                 before_each!(result: String = human_size(500_000));
 
                 it!("formats as 500 KB", {
-                    assert_eq!(*result, "500 KB");
+                    expect(result).to(equal("500 KB"));
                 });
             });
 
@@ -64,7 +67,7 @@ fn main() {
                 before_each!(result: String = human_size(1_500_000));
 
                 it!("shows one decimal place, trailing zero trimmed", {
-                    assert_eq!(*result, "1.5 MB");
+                    expect(result).to(equal("1.5 MB"));
                 });
             });
 
@@ -72,7 +75,7 @@ fn main() {
                 before_each!(result: String = human_size(5_240_000_000));
 
                 it!("shows two decimal places", {
-                    assert_eq!(*result, "5.24 GB");
+                    expect(result).to(equal("5.24 GB"));
                 });
             });
 
@@ -80,7 +83,7 @@ fn main() {
                 before_each!(result: String = human_size(2_000_000));
 
                 it!("trims both trailing decimal digits", {
-                    assert_eq!(*result, "2 MB");
+                    expect(result).to(equal("2 MB"));
                 });
             });
 
@@ -88,7 +91,7 @@ fn main() {
                 before_each!(result: String = human_size(1_234));
 
                 it!("rounds to whole kilobytes", {
-                    assert_eq!(*result, "1 KB");
+                    expect(result).to(equal("1 KB"));
                 });
             });
 
@@ -96,7 +99,7 @@ fn main() {
                 before_each!(result: String = human_size(2_579));
 
                 it!("rounds to the nearest kilobyte", {
-                    assert_eq!(*result, "3 KB");
+                    expect(result).to(equal("3 KB"));
                 });
             });
 
@@ -104,7 +107,7 @@ fn main() {
                 before_each!(result: String = human_size(4_132_383));
 
                 it!("shows one decimal place, not two", {
-                    assert_eq!(*result, "4.1 MB");
+                    expect(result).to(equal("4.1 MB"));
                 });
             });
 
@@ -112,7 +115,7 @@ fn main() {
                 before_each!(result: String = human_size(5_243_887));
 
                 it!("drops the second decimal place", {
-                    assert_eq!(*result, "5.2 MB");
+                    expect(result).to(equal("5.2 MB"));
                 });
             });
 
@@ -120,7 +123,7 @@ fn main() {
                 before_each!(result: String = human_size(123_456_789));
 
                 it!("still shows one decimal place", {
-                    assert_eq!(*result, "123.5 MB");
+                    expect(result).to(equal("123.5 MB"));
                 });
             });
 
@@ -128,7 +131,7 @@ fn main() {
                 before_each!(result: String = human_size(12_345_678_901));
 
                 it!("still shows two decimal places", {
-                    assert_eq!(*result, "12.35 GB");
+                    expect(result).to(equal("12.35 GB"));
                 });
             });
 
@@ -136,7 +139,7 @@ fn main() {
                 before_each!(result: String = human_size(1_234_567_890_123));
 
                 it!("shows two decimal places", {
-                    assert_eq!(*result, "1.23 TB");
+                    expect(result).to(equal("1.23 TB"));
                 });
             });
 
@@ -145,7 +148,7 @@ fn main() {
                     before_each!(result: String = human_size(999_499));
 
                     it!("stays in KB", {
-                        assert_eq!(*result, "999 KB");
+                        expect(result).to(equal("999 KB"));
                     });
                 });
 
@@ -153,7 +156,7 @@ fn main() {
                     before_each!(result: String = human_size(999_999));
 
                     it!("moves up to MB", {
-                        assert_eq!(*result, "1 MB");
+                        expect(result).to(equal("1 MB"));
                     });
                 });
 
@@ -161,7 +164,7 @@ fn main() {
                     before_each!(result: String = human_size(999_949_999));
 
                     it!("stays in MB", {
-                        assert_eq!(*result, "999.9 MB");
+                        expect(result).to(equal("999.9 MB"));
                     });
                 });
 
@@ -169,7 +172,7 @@ fn main() {
                     before_each!(result: String = human_size(999_960_000));
 
                     it!("moves up to GB", {
-                        assert_eq!(*result, "1 GB");
+                        expect(result).to(equal("1 GB"));
                     });
                 });
 
@@ -177,7 +180,7 @@ fn main() {
                     before_each!(result: String = human_size(999_995_000_000));
 
                     it!("moves up to TB", {
-                        assert_eq!(*result, "1 TB");
+                        expect(result).to(equal("1 TB"));
                     });
                 });
             });
