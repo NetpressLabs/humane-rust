@@ -2,6 +2,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use humane_rust::{TimeOptions, distance_in_time};
 use rsspec::*;
+use support::*;
+
+mod support;
 
 const MINUTE: u64 = 60;
 const HOUR: u64 = 60 * MINUTE;
@@ -56,7 +59,7 @@ fn main() {
                     before_each!(result: String = with_no_options(base()));
 
                     it!("displays less than a minute ago", {
-                        assert_eq!(*result, "less than a minute ago");
+                        expect(result).to(equal("less than a minute ago"));
                     });
                 });
 
@@ -64,7 +67,7 @@ fn main() {
                     before_each!(result: String = with_no_options(ago(45)));
 
                     it!("rounds up to 1 minute ago (past the 30-second cutoff)", {
-                        assert_eq!(*result, "1 minute ago");
+                        expect(result).to(equal("1 minute ago"));
                     });
                 });
 
@@ -72,7 +75,7 @@ fn main() {
                     before_each!(result: String = with_no_options(ago(MINUTE)));
 
                     it!("displays 1 minute ago, singular", {
-                        assert_eq!(*result, "1 minute ago");
+                        expect(result).to(equal("1 minute ago"));
                     });
                 });
 
@@ -80,7 +83,7 @@ fn main() {
                     before_each!(result: String = with_no_options(ago(3 * MINUTE)));
 
                     it!("displays 3 minutes ago", {
-                        assert_eq!(*result, "3 minutes ago");
+                        expect(result).to(equal("3 minutes ago"));
                     });
                 });
 
@@ -88,7 +91,7 @@ fn main() {
                     before_each!(result: String = with_no_options(ago(HOUR)));
 
                     it!("displays about 1 hour ago", {
-                        assert_eq!(*result, "about 1 hour ago");
+                        expect(result).to(equal("about 1 hour ago"));
                     });
                 });
 
@@ -96,7 +99,7 @@ fn main() {
                     before_each!(result: String = with_no_options(ago(15 * HOUR)));
 
                     it!("displays about 15 hours ago", {
-                        assert_eq!(*result, "about 15 hours ago");
+                        expect(result).to(equal("about 15 hours ago"));
                     });
                 });
 
@@ -104,7 +107,7 @@ fn main() {
                     before_each!(result: String = with_no_options(ago(30 * HOUR)));
 
                     it!("rolls up to 1 day ago, with no about", {
-                        assert_eq!(*result, "1 day ago");
+                        expect(result).to(equal("1 day ago"));
                     });
                 });
 
@@ -112,7 +115,7 @@ fn main() {
                     before_each!(result: String = with_no_options(ago(3 * 24 * HOUR)));
 
                     it!("displays 3 days ago", {
-                        assert_eq!(*result, "3 days ago");
+                        expect(result).to(equal("3 days ago"));
                     });
                 });
 
@@ -120,7 +123,7 @@ fn main() {
                     before_each!(result: String = with_no_options(from_now(45)));
 
                     it!("rounds up to in 1 minute (past the 30-second cutoff)", {
-                        assert_eq!(*result, "in 1 minute");
+                        expect(result).to(equal("in 1 minute"));
                     });
                 });
 
@@ -128,7 +131,7 @@ fn main() {
                     before_each!(result: String = with_no_options(from_now(3 * MINUTE)));
 
                     it!("displays in 3 minutes", {
-                        assert_eq!(*result, "in 3 minutes");
+                        expect(result).to(equal("in 3 minutes"));
                     });
                 });
 
@@ -136,7 +139,7 @@ fn main() {
                     before_each!(result: String = with_no_options(from_now(3 * HOUR)));
 
                     it!("displays in about 3 hours", {
-                        assert_eq!(*result, "in about 3 hours");
+                        expect(result).to(equal("in about 3 hours"));
                     });
                 });
             });
@@ -146,7 +149,7 @@ fn main() {
                     before_each!(result: String = with_include_seconds(base()));
 
                     it!("displays 0 seconds ago", {
-                        assert_eq!(*result, "0 seconds ago");
+                        expect(result).to(equal("0 seconds ago"));
                     });
                 });
 
@@ -154,7 +157,7 @@ fn main() {
                     before_each!(result: String = with_include_seconds(ago(1)));
 
                     it!("displays 1 second ago, singular", {
-                        assert_eq!(*result, "1 second ago");
+                        expect(result).to(equal("1 second ago"));
                     });
                 });
 
@@ -162,7 +165,7 @@ fn main() {
                     before_each!(result: String = with_include_seconds(ago(45)));
 
                     it!("displays 45 seconds ago", {
-                        assert_eq!(*result, "45 seconds ago");
+                        expect(result).to(equal("45 seconds ago"));
                     });
                 });
 
@@ -170,7 +173,7 @@ fn main() {
                     before_each!(result: String = with_include_seconds(from_now(45)));
 
                     it!("displays in 45 seconds", {
-                        assert_eq!(*result, "in 45 seconds");
+                        expect(result).to(equal("in 45 seconds"));
                     });
                 });
             });
@@ -180,7 +183,7 @@ fn main() {
                     before_each!(result: String = without_approximate(ago(HOUR)));
 
                     it!("displays the exact count, no about prefix", {
-                        assert_eq!(*result, "1 hour ago");
+                        expect(result).to(equal("1 hour ago"));
                     });
                 });
 
@@ -188,7 +191,7 @@ fn main() {
                     before_each!(result: String = without_approximate(ago(15 * HOUR)));
 
                     it!("displays 15 hours ago", {
-                        assert_eq!(*result, "15 hours ago");
+                        expect(result).to(equal("15 hours ago"));
                     });
                 });
             });
@@ -198,7 +201,7 @@ fn main() {
                     before_each!(result: String = when_none(TimeOptions { when_nil: "an unknown time".into(), ..Default::default() }));
 
                     it!("returns when_nil without formatting", {
-                        assert_eq!(*result, "an unknown time");
+                        expect(result).to(equal("an unknown time"));
                     });
                 });
 
@@ -206,7 +209,7 @@ fn main() {
                     before_each!(result: String = when_none(TimeOptions::default()));
 
                     it!("returns an empty string", {
-                        assert_eq!(*result, "");
+                        expect(result).to(equal(""));
                     });
                 });
             });
@@ -218,7 +221,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(29)));
 
                         it!("stays less than a minute", {
-                            assert_eq!(*result, "less than a minute ago");
+                            expect(result).to(equal("less than a minute ago"));
                         });
                     });
 
@@ -226,7 +229,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(30)));
 
                         it!("rounds up to 1 minute", {
-                            assert_eq!(*result, "1 minute ago");
+                            expect(result).to(equal("1 minute ago"));
                         });
                     });
 
@@ -234,7 +237,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(89)));
 
                         it!("stays 1 minute", {
-                            assert_eq!(*result, "1 minute ago");
+                            expect(result).to(equal("1 minute ago"));
                         });
                     });
 
@@ -242,7 +245,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(90)));
 
                         it!("rounds up to 2 minutes", {
-                            assert_eq!(*result, "2 minutes ago");
+                            expect(result).to(equal("2 minutes ago"));
                         });
                     });
 
@@ -250,7 +253,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(44 * MINUTE + 29)));
 
                         it!("stays 44 minutes", {
-                            assert_eq!(*result, "44 minutes ago");
+                            expect(result).to(equal("44 minutes ago"));
                         });
                     });
 
@@ -258,7 +261,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(44 * MINUTE + 30)));
 
                         it!("rounds up to 1 hour", {
-                            assert_eq!(*result, "1 hour ago");
+                            expect(result).to(equal("1 hour ago"));
                         });
                     });
 
@@ -266,7 +269,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(89 * MINUTE + 29)));
 
                         it!("stays 1 hour", {
-                            assert_eq!(*result, "1 hour ago");
+                            expect(result).to(equal("1 hour ago"));
                         });
                     });
 
@@ -274,7 +277,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(89 * MINUTE + 30)));
 
                         it!("rounds up to 2 hours", {
-                            assert_eq!(*result, "2 hours ago");
+                            expect(result).to(equal("2 hours ago"));
                         });
                     });
 
@@ -282,7 +285,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(23 * HOUR + 59 * MINUTE + 29)));
 
                         it!("stays 24 hours", {
-                            assert_eq!(*result, "24 hours ago");
+                            expect(result).to(equal("24 hours ago"));
                         });
                     });
 
@@ -290,7 +293,7 @@ fn main() {
                         before_each!(result: String = without_approximate(ago(23 * HOUR + 59 * MINUTE + 30)));
 
                         it!("rounds up to 1 day", {
-                            assert_eq!(*result, "1 day ago");
+                            expect(result).to(equal("1 day ago"));
                         });
                     });
                 });
@@ -300,7 +303,7 @@ fn main() {
                         before_each!(result: String = with_no_options(ago(44 * MINUTE + 29)));
 
                         it!("has no about", {
-                            assert_eq!(*result, "44 minutes ago");
+                            expect(result).to(equal("44 minutes ago"));
                         });
                     });
 
@@ -308,7 +311,7 @@ fn main() {
                         before_each!(result: String = with_no_options(ago(44 * MINUTE + 30)));
 
                         it!("gains about, entering the hour bucket", {
-                            assert_eq!(*result, "about 1 hour ago");
+                            expect(result).to(equal("about 1 hour ago"));
                         });
                     });
 
@@ -316,7 +319,7 @@ fn main() {
                         before_each!(result: String = with_no_options(ago(23 * HOUR + 59 * MINUTE + 29)));
 
                         it!("keeps about", {
-                            assert_eq!(*result, "about 24 hours ago");
+                            expect(result).to(equal("about 24 hours ago"));
                         });
                     });
 
@@ -324,7 +327,7 @@ fn main() {
                         before_each!(result: String = with_no_options(ago(23 * HOUR + 59 * MINUTE + 30)));
 
                         it!("drops about, entering the day bucket", {
-                            assert_eq!(*result, "1 day ago");
+                            expect(result).to(equal("1 day ago"));
                         });
                     });
                 });
