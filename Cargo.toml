@@ -1,0 +1,16 @@
+[package]
+name = "humane-rust"
+version = "0.1.0"
+edition = "2024"
+description = "File sizes the way macOS Finder shows them, and relative dates in Rails ActionView's wording"
+license = "MIT"
+repository = "https://github.com/netpresslabs/humane-rust"
+
+[dependencies]
+
+[dev-dependencies]
+rsspec = "0.7.1"
+
+[[test]]
+name = "distance_in_time"
+harness = false
