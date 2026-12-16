@@ -16,7 +16,11 @@ impl Default for TimeOptions {
     }
 }
 
-pub fn distance_in_time(at: Option<SystemTime>, relative_to: SystemTime, opts: &TimeOptions) -> String {
+pub fn distance_in_time(
+    at: Option<SystemTime>,
+    relative_to: SystemTime,
+    opts: &TimeOptions,
+) -> String {
     let Some(at) = at else {
         return opts.when_nil.clone();
     };
@@ -27,7 +31,11 @@ pub fn distance_in_time(at: Option<SystemTime>, relative_to: SystemTime, opts: &
     };
 
     if !opts.include_seconds && d < Duration::from_secs(30) {
-        return if future { "in less than a minute".into() } else { "less than a minute ago".into() };
+        return if future {
+            "in less than a minute".into()
+        } else {
+            "less than a minute ago".into()
+        };
     }
 
     if opts.include_seconds && d < Duration::from_secs(60) {
@@ -40,12 +48,22 @@ pub fn distance_in_time(at: Option<SystemTime>, relative_to: SystemTime, opts: &
         1 => ("1 minute".to_string(), false),
         0..=44 => (pluralize(distance_in_minutes, "minute"), false),
         45..=89 => ("1 hour".to_string(), true),
-        90..=1439 => (pluralize((distance_in_minutes as f64 / 60.0 + 0.5) as u64, "hour"), true),
+        90..=1439 => (
+            pluralize((distance_in_minutes as f64 / 60.0 + 0.5) as u64, "hour"),
+            true,
+        ),
         1440..=2519 => ("1 day".to_string(), false),
-        _ => (pluralize((distance_in_minutes as f64 / 1440.0 + 0.5) as u64, "day"), false),
+        _ => (
+            pluralize((distance_in_minutes as f64 / 1440.0 + 0.5) as u64, "day"),
+            false,
+        ),
     };
 
-    let text = if opts.approximate && approximable { format!("about {text}") } else { text };
+    let text = if opts.approximate && approximable {
+        format!("about {text}")
+    } else {
+        text
+    };
 
     wrap(&text, future)
 }
@@ -55,9 +73,17 @@ pub fn time_ago(at: SystemTime, opts: &TimeOptions) -> String {
 }
 
 fn wrap(text: &str, future: bool) -> String {
-    if future { format!("in {text}") } else { format!("{text} ago") }
+    if future {
+        format!("in {text}")
+    } else {
+        format!("{text} ago")
+    }
 }
 
 fn pluralize(n: u64, unit: &str) -> String {
-    if n == 1 { format!("1 {unit}") } else { format!("{n} {unit}s") }
+    if n == 1 {
+        format!("1 {unit}")
+    } else {
+        format!("{n} {unit}s")
+    }
 }

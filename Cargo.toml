@@ -18,3 +18,7 @@ harness = false
 [[test]]
 name = "human_size"
 harness = false
+
+[[test]]
+name = "time_ago"
+harness = false

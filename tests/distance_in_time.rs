@@ -3,6 +3,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use humane_rust::{TimeOptions, distance_in_time};
 use rsspec::*;
 
+const MINUTE: u64 = 60;
+const HOUR: u64 = 60 * MINUTE;
+
 fn base() -> SystemTime {
     UNIX_EPOCH + Duration::from_secs(1_783_512_000)
 }
@@ -20,8 +23,29 @@ fn with_no_options(at: SystemTime) -> String {
 }
 
 fn with_include_seconds(at: SystemTime) -> String {
-    let opts = TimeOptions { include_seconds: true, ..Default::default() };
-    distance_in_time(Some(at), base(), &opts)
+    distance_in_time(
+        Some(at),
+        base(),
+        &TimeOptions {
+            include_seconds: true,
+            ..Default::default()
+        },
+    )
+}
+
+fn without_approximate(at: SystemTime) -> String {
+    distance_in_time(
+        Some(at),
+        base(),
+        &TimeOptions {
+            approximate: false,
+            ..Default::default()
+        },
+    )
+}
+
+fn when_none(opts: TimeOptions) -> String {
+    distance_in_time(None, base(), &opts)
 }
 
 fn main() {
@@ -44,8 +68,16 @@ fn main() {
                     });
                 });
 
+                context!("1 minute ago", {
+                    before_each!(result: String = with_no_options(ago(MINUTE)));
+
+                    it!("displays 1 minute ago, singular", {
+                        assert_eq!(*result, "1 minute ago");
+                    });
+                });
+
                 context!("3 minutes ago", {
-                    before_each!(result: String = with_no_options(ago(3 * 60)));
+                    before_each!(result: String = with_no_options(ago(3 * MINUTE)));
 
                     it!("displays 3 minutes ago", {
                         assert_eq!(*result, "3 minutes ago");
@@ -53,15 +85,55 @@ fn main() {
                 });
 
                 context!("1 hour ago", {
-                    before_each!(result: String = with_no_options(ago(60 * 60)));
+                    before_each!(result: String = with_no_options(ago(HOUR)));
 
                     it!("displays about 1 hour ago", {
                         assert_eq!(*result, "about 1 hour ago");
                     });
                 });
 
+                context!("15 hours ago", {
+                    before_each!(result: String = with_no_options(ago(15 * HOUR)));
+
+                    it!("displays about 15 hours ago", {
+                        assert_eq!(*result, "about 15 hours ago");
+                    });
+                });
+
+                context!("30 hours ago", {
+                    before_each!(result: String = with_no_options(ago(30 * HOUR)));
+
+                    it!("rolls up to 1 day ago, with no about", {
+                        assert_eq!(*result, "1 day ago");
+                    });
+                });
+
+                context!("3 days ago", {
+                    before_each!(result: String = with_no_options(ago(3 * 24 * HOUR)));
+
+                    it!("displays 3 days ago", {
+                        assert_eq!(*result, "3 days ago");
+                    });
+                });
+
+                context!("45 seconds from now", {
+                    before_each!(result: String = with_no_options(from_now(45)));
+
+                    it!("rounds up to in 1 minute (past the 30-second cutoff)", {
+                        assert_eq!(*result, "in 1 minute");
+                    });
+                });
+
+                context!("3 minutes from now", {
+                    before_each!(result: String = with_no_options(from_now(3 * MINUTE)));
+
+                    it!("displays in 3 minutes", {
+                        assert_eq!(*result, "in 3 minutes");
+                    });
+                });
+
                 context!("3 hours from now", {
-                    before_each!(result: String = with_no_options(from_now(3 * 60 * 60)));
+                    before_each!(result: String = with_no_options(from_now(3 * HOUR)));
 
                     it!("displays in about 3 hours", {
                         assert_eq!(*result, "in about 3 hours");
@@ -70,6 +142,22 @@ fn main() {
             });
 
             describe!("with include_seconds: true", {
+                context!("just now", {
+                    before_each!(result: String = with_include_seconds(base()));
+
+                    it!("displays 0 seconds ago", {
+                        assert_eq!(*result, "0 seconds ago");
+                    });
+                });
+
+                context!("1 second ago", {
+                    before_each!(result: String = with_include_seconds(ago(1)));
+
+                    it!("displays 1 second ago, singular", {
+                        assert_eq!(*result, "1 second ago");
+                    });
+                });
+
                 context!("45 seconds ago", {
                     before_each!(result: String = with_include_seconds(ago(45)));
 
@@ -77,14 +165,167 @@ fn main() {
                         assert_eq!(*result, "45 seconds ago");
                     });
                 });
+
+                context!("45 seconds from now", {
+                    before_each!(result: String = with_include_seconds(from_now(45)));
+
+                    it!("displays in 45 seconds", {
+                        assert_eq!(*result, "in 45 seconds");
+                    });
+                });
             });
 
-            describe!("when at is None", {
-                context!("with a when_nil fallback", {
-                    before_each!(opts: TimeOptions = TimeOptions { when_nil: "never".into(), ..Default::default() });
+            describe!("with approximate: false", {
+                context!("1 hour ago", {
+                    before_each!(result: String = without_approximate(ago(HOUR)));
 
-                    it!("returns the fallback", {
-                        assert_eq!(distance_in_time(None, base(), opts), "never");
+                    it!("displays the exact count, no about prefix", {
+                        assert_eq!(*result, "1 hour ago");
+                    });
+                });
+
+                context!("15 hours ago", {
+                    before_each!(result: String = without_approximate(ago(15 * HOUR)));
+
+                    it!("displays 15 hours ago", {
+                        assert_eq!(*result, "15 hours ago");
+                    });
+                });
+            });
+
+            describe!("nil handling", {
+                context!("when at is None and when_nil is set", {
+                    before_each!(result: String = when_none(TimeOptions { when_nil: "an unknown time".into(), ..Default::default() }));
+
+                    it!("returns when_nil without formatting", {
+                        assert_eq!(*result, "an unknown time");
+                    });
+                });
+
+                context!("when at is None and when_nil is left unset", {
+                    before_each!(result: String = when_none(TimeOptions::default()));
+
+                    it!("returns an empty string", {
+                        assert_eq!(*result, "");
+                    });
+                });
+            });
+
+            // Boundary regression coverage for ActionView's distance_of_time_in_words bucket table (truncated at the "1 day" row); each context below sits on one cutoff second from that table.
+            describe!("at the approximate-distance bucket table boundaries", {
+                context!("with approximate: false", {
+                    context!("29 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(29)));
+
+                        it!("stays less than a minute", {
+                            assert_eq!(*result, "less than a minute ago");
+                        });
+                    });
+
+                    context!("30 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(30)));
+
+                        it!("rounds up to 1 minute", {
+                            assert_eq!(*result, "1 minute ago");
+                        });
+                    });
+
+                    context!("89 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(89)));
+
+                        it!("stays 1 minute", {
+                            assert_eq!(*result, "1 minute ago");
+                        });
+                    });
+
+                    context!("90 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(90)));
+
+                        it!("rounds up to 2 minutes", {
+                            assert_eq!(*result, "2 minutes ago");
+                        });
+                    });
+
+                    context!("44 minutes 29 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(44 * MINUTE + 29)));
+
+                        it!("stays 44 minutes", {
+                            assert_eq!(*result, "44 minutes ago");
+                        });
+                    });
+
+                    context!("44 minutes 30 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(44 * MINUTE + 30)));
+
+                        it!("rounds up to 1 hour", {
+                            assert_eq!(*result, "1 hour ago");
+                        });
+                    });
+
+                    context!("89 minutes 29 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(89 * MINUTE + 29)));
+
+                        it!("stays 1 hour", {
+                            assert_eq!(*result, "1 hour ago");
+                        });
+                    });
+
+                    context!("89 minutes 30 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(89 * MINUTE + 30)));
+
+                        it!("rounds up to 2 hours", {
+                            assert_eq!(*result, "2 hours ago");
+                        });
+                    });
+
+                    context!("23 hours 59 minutes 29 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(23 * HOUR + 59 * MINUTE + 29)));
+
+                        it!("stays 24 hours", {
+                            assert_eq!(*result, "24 hours ago");
+                        });
+                    });
+
+                    context!("23 hours 59 minutes 30 seconds ago", {
+                        before_each!(result: String = without_approximate(ago(23 * HOUR + 59 * MINUTE + 30)));
+
+                        it!("rounds up to 1 day", {
+                            assert_eq!(*result, "1 day ago");
+                        });
+                    });
+                });
+
+                context!("with no options", {
+                    context!("44 minutes 29 seconds ago", {
+                        before_each!(result: String = with_no_options(ago(44 * MINUTE + 29)));
+
+                        it!("has no about", {
+                            assert_eq!(*result, "44 minutes ago");
+                        });
+                    });
+
+                    context!("44 minutes 30 seconds ago", {
+                        before_each!(result: String = with_no_options(ago(44 * MINUTE + 30)));
+
+                        it!("gains about, entering the hour bucket", {
+                            assert_eq!(*result, "about 1 hour ago");
+                        });
+                    });
+
+                    context!("23 hours 59 minutes 29 seconds ago", {
+                        before_each!(result: String = with_no_options(ago(23 * HOUR + 59 * MINUTE + 29)));
+
+                        it!("keeps about", {
+                            assert_eq!(*result, "about 24 hours ago");
+                        });
+                    });
+
+                    context!("23 hours 59 minutes 30 seconds ago", {
+                        before_each!(result: String = with_no_options(ago(23 * HOUR + 59 * MINUTE + 30)));
+
+                        it!("drops about, entering the day bucket", {
+                            assert_eq!(*result, "1 day ago");
+                        });
                     });
                 });
             });

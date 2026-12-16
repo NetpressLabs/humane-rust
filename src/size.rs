@@ -7,7 +7,11 @@ pub fn human_size(bytes: u64) -> String {
         return "Zero KB".into();
     }
     if bytes < 1000 {
-        return if bytes == 1 { "1 byte".into() } else { format!("{bytes} bytes") };
+        return if bytes == 1 {
+            "1 byte".into()
+        } else {
+            format!("{bytes} bytes")
+        };
     }
 
     let mut exp = ((bytes as f64).ln() / 1000f64.ln()) as usize;
@@ -18,7 +22,11 @@ pub fn human_size(bytes: u64) -> String {
         value = round_for_unit(bytes, exp);
     }
 
-    format!("{} {}", trim_zeros(value, DECIMAL_PLACES[exp - 1]), SIZE_UNITS[exp - 1])
+    format!(
+        "{} {}",
+        trim_zeros(value, DECIMAL_PLACES[exp - 1]),
+        SIZE_UNITS[exp - 1]
+    )
 }
 
 fn round_for_unit(bytes: u64, exp: usize) -> f64 {
@@ -28,5 +36,9 @@ fn round_for_unit(bytes: u64, exp: usize) -> f64 {
 
 fn trim_zeros(value: f64, decimals: usize) -> String {
     let s = format!("{value:.decimals$}");
-    if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s }
+    if s.contains('.') {
+        s.trim_end_matches('0').trim_end_matches('.').to_string()
+    } else {
+        s
+    }
 }
