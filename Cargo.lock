@@ -3,9 +3,16 @@
 version = 4
 
 [[package]]
+name = "expect-rust"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "15f7970115b05f6639468ff63d3bdcfa50ee3a56827162cff902382d67a9c509"
+
+[[package]]
 name = "humane-rust"
 version = "0.1.0"
 dependencies = [
+ "expect-rust",
  "rsspec",
 ]
 

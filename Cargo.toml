@@ -9,6 +9,7 @@ repository = "https://github.com/netpresslabs/humane-rust"
 [dependencies]
 
 [dev-dependencies]
+expect-rust = "0.1.0"
 rsspec = "0.7.1"
 
 [[test]]
