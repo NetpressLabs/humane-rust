@@ -1,5 +1,5 @@
-use expect_rust::*;
-use humane_rust::human_size;
+use expect::*;
+use humane::human_size;
 use rsspec::*;
 
 fn main() {

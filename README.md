@@ -13,7 +13,7 @@ library's `SystemTime`.
 ```rust
 use std::time::{Duration, SystemTime};
 
-use humane_rust::{TimeOptions, distance_in_time, human_size, time_ago};
+use humane::{TimeOptions, distance_in_time, human_size, time_ago};
 
 human_size(225_935); // "226 KB"
 
@@ -30,8 +30,8 @@ distance_in_time(Some(mtime), now, &TimeOptions::default()); // "3 minutes ago" 
 cargo add humane-rust
 ```
 
-The crate is imported as `humane_rust`, since Rust turns the hyphen into an
-underscore.
+The package is `humane-rust` on crates.io, since `humane` was already taken,
+but the library is named `humane`: `use humane::human_size;` and so on.
 
 ## File sizes
 
