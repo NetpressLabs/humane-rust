@@ -1,15 +1,18 @@
 [package]
 name = "humane-rust"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "File sizes the way macOS Finder shows them, and relative dates in Rails ActionView's wording"
 license = "MIT"
 repository = "https://github.com/netpresslabs/humane-rust"
 
+[lib]
+name = "humane"
+
 [dependencies]
 
 [dev-dependencies]
-expect-rust = "0.1.0"
+expect-rust = "0.2.0"
 rsspec = "0.7.1"
 
 [[test]]

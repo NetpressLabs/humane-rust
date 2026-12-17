@@ -1,7 +1,7 @@
 use std::time::{Duration, SystemTime};
 
-use expect_rust::*;
-use humane_rust::{TimeOptions, time_ago};
+use expect::*;
+use humane::{TimeOptions, time_ago};
 use rsspec::*;
 
 fn main() {

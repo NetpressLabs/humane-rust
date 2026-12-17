@@ -1,7 +1,7 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use expect_rust::*;
-use humane_rust::{TimeOptions, distance_in_time};
+use expect::*;
+use humane::{TimeOptions, distance_in_time};
 use rsspec::*;
 
 const MINUTE: u64 = 60;
